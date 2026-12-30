@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>For Lia 💕</title>
+    <!-- Google Font: Quicksand -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 55%, #ffdde1 100%);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --accent: #ff4d6d;
+            --accent-dark: #c9184a;
+            --text: #3a2d32;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 14px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 24px 18px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(201, 24, 74, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            position: relative;
+            z-index: 2;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        h1 {
+            font-size: 1.55rem;
+            color: var(--accent-dark);
+            line-height: 1.25;
+        }
+
+        p {
+            font-size: 0.98rem;
+            line-height: 1.45;
+            color: #5c4b51;
+        }
+
+        .emoji-hero {
+            font-size: 3.3rem;
+            animation: float 2.4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 13px 26px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.3);
+            transition: transform 0.15s ease, background 0.15s ease;
+            width: 100%;
+            max-width: 220px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-secondary {
+            background: #f6e0e6;
+            color: #8c6b74;
+            box-shadow: none;
+        }
+
+        /* Mini UNO Table */
+        .uno-status {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--accent-dark);
+            background: #fff0f4;
+            padding: 8px 12px;
+            border-radius: 14px;
+        }
+
+        .table-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            margin: 10px 0;
+        }
+
+        .uno-card {
+            width: 68px;
+            height: 102px;
+            border-radius: 12px;
+            border: 4px solid #fff;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #fff;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .uno-card:active {
+            transform: scale(0.93);
+        }
+
+        .uno-card.playable {
+            box-shadow: 0 0 0 3px #ff4d6d, 0 8px 18px rgba(255,77,109,0.45);
+            transform: translateY(-6px);
+        }
+
+        .uno-card.red { background: #e63946; }
+        .uno-card.blue { background: #219ebc; }
+        .uno-card.green { background: #2a9d8f; }
+        .uno-card.yellow { background: #f4a261; color: #3a2d32; }
+        .uno-card.wild {
+            background: conic-gradient(#e63946, #f4a261, #2a9d8f, #219ebc, #e63946);
+            text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+        }
+        .uno-card.back {
+            background: #2b2d42;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: #ffccd5;
+        }
+
+        .hand-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            min-height: 112px;
+            width: 100%;
+            padding: 12px 6px;
+            background: rgba(255, 240, 245, 0.7);
+            border-radius: 18px;
+            border: 2px dashed #ffb3c1;
+        }
+
+        #game-msg {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent-dark);
+            min-height: 1.3em;
+        }
+
+        /* Wild Color Picker */
+        .color-picker {
+            display: none;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        .color-picker.active {
+            display: flex;
+        }
+
+        .color-dot {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .color-dot:active {
+            transform: scale(0.9);
+        }
+
+        /* Question Buttons */
+        .choice-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 110px;
+            position: relative;
+        }
+
+        /* Sweet Message Box */
+        .sweet-message {
+            background: #fff0f4;
+            border: 1.5px solid #ffb3c1;
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: #5c3a44;
+        }
+
+        /* Error Box & Shake Animation for "No" */
+        .error-box {
+            display: none;
+            width: 100%;
+            background: #ffe3e8;
+            border: 2px solid #ff4d6d;
+            color: #a4133c;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            line-height: 1.4;
+            animation: shake 0.35s ease;
+        }
+
+        .error-box.active {
+            display: block;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            top: -12px;
+            font-size: 1.4rem;
+            z-index: 10;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        /* Bonus Challenge: Catch the Hearts */
+        #challenge-arena {
+            width: 100%;
+            height: 230px;
+            background: rgba(255, 240, 245, 0.85);
+            border: 2px dashed #ff8fab;
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .heart-target {
+            position: absolute;
+            font-size: 2.2rem;
+            cursor: pointer;
+            padding: 4px;
+            touch-action: manipulation;
+            transition: transform 0.1s ease;
+        }
+
+        .heart-target:active {
+            transform: scale(1.25);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Screen 1: Intro -->
+    <div id="screen-intro" class="screen active">
+        <div class="emoji-hero">💌</div>
+        <h1>Hi Lia! I made something for you</h1>
+        <p>Play a quick round of <strong>UNO</strong> to unlock a little question I have for you! </p>
+        <button class="btn" onclick="startUno()">Start UNO Game</button>
+    </div>
+
+    <!-- Screen 2: Mini UNO -->
+    <div id="screen-game" class="screen">
+        <div class="uno-status">
+            <span>Bot: <span id="bot-count">3</span></span>
+            <span id="wins-indicator">Wins: 0 / 5</span>
+            <span id="color-indicator">Color: -</span>
+            <span>Lia: <span id="player-count">3</span></span>
+        </div>
+
+        <div class="table-center">
+            <div class="uno-card back" onclick="playerDraw()" title="Tap to draw">DRAW</div>
+            <div id="discard-pile" class="uno-card"></div>
+        </div>
+
+        <div id="game-msg">Your turn, Lia! Tap a glowing card.</div>
+
+        <div class="color-picker" id="color-picker">
+            <div class="color-dot" style="background:#e63946" onclick="pickWildColor('red')"></div>
+            <div class="color-dot" style="background:#219ebc" onclick="pickWildColor('blue')"></div>
+            <div class="color-dot" style="background:#2a9d8f" onclick="pickWildColor('green')"></div>
+            <div class="color-dot" style="background:#f4a261" onclick="pickWildColor('yellow')"></div>
+        </div>
+
+        <div class="hand-area" id="player-hand"></div>
+    </div>
+
+    <!-- Screen 2.5: Bonus Challenge -->
+    <div id="screen-challenge" class="screen">
+        <div class="uno-status">
+            <span>Final Challenge!</span>
+            <span id="heart-progress">Hearts: 0 / 5</span>
+        </div>
+        <h1 style="font-size: 1.35rem;">One last thing, Lia! ✨</h1>
+        <p style="font-size: 0.9rem;">Catch <strong>5 moving hearts</strong> to unlock my question.</p>
+        <div id="challenge-arena"></div>
+    </div>
+
+    <!-- Screen 3: The Question -->
+    <div id="screen-question" class="screen">
+        <div class="emoji-hero">🌹</div>
+        <h1 id="result-title">Lia, I have a question... 🎉</h1>
+        <p class="sweet-message">
+            I really really enjoy talking to you, and every day feels a little brighter since I got to know you. I know hindi pa rin ako nag assk na ligawan ka kasi im scared eh, pero this time, want ko sabihin na I'd love the chance to properly get to know you more and take things seriously.
+        </p>
+        <p style="font-size: 1.15rem; font-weight: 700; color: #3a2d32;">
+            Can I court you baby? pleasee?
+        </p>
+        <div class="choice-row">
+            <button class="btn" onclick="sayYes()">Yes! 💖</button>
+            <button class="btn btn-secondary" id="btn-no" onclick="showNoError()">No</button>
+        </div>
+        <div id="no-error" class="error-box" role="alert">
+            ❌ Error: Invalid choice! sorry baby, "No" isn't allowed eh you have to pick Yes dapat! 
+        </div>
+    </div>
+
+    <!-- Screen 4: Success -->
+    <div id="screen-yes" class="screen">
+        <div class="emoji-hero">🥰</div>
+        <h1>Yay! Thank you, babyy!</h1>
+        <p>you just made my day. i won't promise na hindi kita paiiyakin, pero i will do everything to make you smile and treat u right palagi</p>
+        <button class="btn" onclick="startUno()" style="margin-top: 6px;">Play Again 🔁</button>
+    </div>
+</div>
+
+<script>
+    const colors = ['red', 'blue', 'green', 'yellow'];
+    const values = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Skip', '+2'];
+    let deck = [], playerHand = [], botHand = [];
+    let topCard = null, currentColor = '';
+    let turn = 'player';
+    let waitingWild = false;
+    const TARGET_WINS = 5;
+    let wins = 0;
+    const TARGET_HEARTS = 5;
+    let heartsCaught = 0;
+    let heartMoveTimer = null;
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function startChallenge() {
+        heartsCaught = 0;
+        document.getElementById('heart-progress').textContent = `Hearts: 0 / ${TARGET_HEARTS}`;
+        showScreen('screen-challenge');
+        spawnChallengeHeart();
+    }
+
+    function spawnChallengeHeart() {
+        clearInterval(heartMoveTimer);
+        const arena = document.getElementById('challenge-arena');
+        arena.innerHTML = '';
+
+        const heart = document.createElement('div');
+        heart.className = 'heart-target';
+        const emojis = ['💖', '💗', '💓', '💕', '💝'];
+        heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+        const moveHeart = () => {
+            const maxX = Math.max(10, arena.clientWidth - 52);
+            const maxY = Math.max(10, arena.clientHeight - 52);
+            heart.style.left = Math.max(8, Math.random() * maxX) + 'px';
+            heart.style.top = Math.max(8, Math.random() * maxY) + 'px';
+        };
+
+        moveHeart();
+
+        heart.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            clearInterval(heartMoveTimer);
+            heartsCaught++;
+            document.getElementById('heart-progress').textContent = `Hearts: ${heartsCaught} / ${TARGET_HEARTS}`;
+
+            if (heartsCaught >= TARGET_HEARTS) {
+                setTimeout(() => openQuestion("You unlocked it, Lia! 🎉"), 300);
+            } else {
+                spawnChallengeHeart();
+            }
+        });
+
+        arena.appendChild(heart);
+        heartMoveTimer = setInterval(moveHeart, 950);
+    }
+
+    function openQuestion(titleText) {
+        clearInterval(heartMoveTimer);
+        document.getElementById('result-title').textContent = titleText;
+        document.getElementById('no-error').classList.remove('active');
+        showScreen('screen-question');
+    }
+
+    function buildDeck() {
+        deck = [];
+        colors.forEach(c => {
+            values.forEach(v => {
+                deck.push({ color: c, value: v });
+            });
+        });
+        for (let i = 0; i < 4; i++) {
+            deck.push({ color: 'wild', value: 'WILD' });
+        }
+        deck.sort(() => Math.random() - 0.5);
+    }
+
+    function drawCard() {
+        if (deck.length === 0) buildDeck();
+        return deck.pop();
+    }
+
+    function startUno() {
+        wins = 0;
+        document.getElementById('no-error').classList.remove('active');
+        startRound("Your turn, Lia! Tap a glowing card.");
+    }
+
+    function startRound(msg) {
+        buildDeck();
+        playerHand = [drawCard(), drawCard(), drawCard()];
+        botHand = [drawCard(), drawCard(), drawCard()];
+        topCard = null;
+        do {
+            topCard = drawCard();
+        } while (topCard.color === 'wild');
+        currentColor = topCard.color;
+        turn = 'player';
+        waitingWild = false;
+        document.getElementById('color-picker').classList.remove('active');
+        showScreen('screen-game');
+        renderGame(msg);
+    }
+
+    function isPlayable(card) {
+        return card.color === 'wild' || card.color === currentColor || card.value === topCard.value;
+    }
+
+    function renderGame(msg) {
+        document.getElementById('bot-count').textContent = botHand.length;
+        document.getElementById('player-count').textContent = playerHand.length;
+        document.getElementById('wins-indicator').textContent = `Wins: ${wins} / ${TARGET_WINS}`;
+        document.getElementById('color-indicator').textContent = "Color: " + currentColor.toUpperCase();
+        document.getElementById('game-msg').textContent = msg;
+
+        const discard = document.getElementById('discard-pile');
+        discard.className = `uno-card ${topCard.color === 'wild' ? currentColor : topCard.color}`;
+        discard.textContent = topCard.value === 'WILD' ? '★' : topCard.value;
+
+        const handDiv = document.getElementById('player-hand');
+        handDiv.innerHTML = '';
+        playerHand.forEach((card, idx) => {
+            const el = document.createElement('div');
+            const playable = turn === 'player' && !waitingWild && isPlayable(card);
+            el.className = `uno-card ${card.color} ${playable ? 'playable' : ''}`;
+            el.textContent = card.value === 'WILD' ? '★' : card.value;
+            el.onclick = () => playPlayerCard(idx);
+            handDiv.appendChild(el);
+        });
+    }
+
+    function playPlayerCard(idx) {
+        if (turn !== 'player' || waitingWild) return;
+        const card = playerHand[idx];
+        if (!isPlayable(card)) {
+            renderGame("That card doesn't match, Lia! Try another or tap DRAW.");
+            return;
+        }
+        playerHand.splice(idx, 1);
+        topCard = card;
+
+        if (playerHand.length === 0) {
+            wins++;
+            if (wins >= TARGET_WINS) {
+                renderGame("5 / 5 wins! One last challenge...");
+                setTimeout(startChallenge, 600);
+            } else {
+                renderGame(`Round won! (${wins} / ${TARGET_WINS}) Starting next round...`);
+                setTimeout(() => startRound(`Round ${wins + 1}! Your turn, Lia.`), 800);
+            }
+            return;
+        }
+
+        if (card.color === 'wild') {
+            waitingWild = true;
+            document.getElementById('color-picker').classList.add('active');
+            renderGame("Pick a color, Lia!");
+            return;
+        }
+
+        currentColor = card.color;
+        if (card.value === '+2') {
+            botHand.push(drawCard(), drawCard());
+            renderGame("Nice! Cj drew 2 cards. Your turn again!");
+            return;
+        }
+        if (card.value === 'Skip') {
+            renderGame("Skip! Your turn again, baby!");
+            return;
+        }
+
+        turn = 'bot';
+        renderGame("Bot is thinking...");
+        setTimeout(botTurn, 850);
+    }
+
+    function pickWildColor(c) {
+        currentColor = c;
+        waitingWild = false;
+        document.getElementById('color-picker').classList.remove('active');
+        turn = 'bot';
+        renderGame(`Color set to ${c.toUpperCase()}! Bot's turn...`);
+        setTimeout(botTurn, 850);
+    }
+
+    function playerDraw() {
+        if (turn !== 'player' || waitingWild) return;
+        playerHand.push(drawCard());
+
+        turn = 'bot';
+        renderGame("You drew a card. Bot's turn...");
+        setTimeout(botTurn, 850);
+    }
+
+    function botTurn() {
+        const idx = botHand.findIndex(isPlayable);
+        if (idx === -1) {
+            botHand.push(drawCard());
+            turn = 'player';
+            renderGame("Bot drew a card! Your turn, Lia.");
+            return;
+        }
+        const card = botHand.splice(idx, 1)[0];
+        topCard = card;
+        currentColor = card.color === 'wild' ? colors[Math.floor(Math.random() * 4)] : card.color;
+
+        if (botHand.length === 0) {
+            renderGame("Bot won this round! Rematching...");
+            setTimeout(() => startRound("Next round! You got this, Lia."), 850);
+            return;
+        }
+
+        if (card.value === '+2') {
+            playerHand.push(drawCard(), drawCard());
+        }
+        turn = 'player';
+        renderGame(`Bot played ${card.value}. Your turn, Lia!`);
+    }
+
+    function showNoError() {
+        const errorBox = document.getElementById('no-error');
+        errorBox.classList.remove('active');
+        // Force reflow so the shake animation replays on every tap
+        void errorBox.offsetWidth;
+        errorBox.classList.add('active');
+    }
+
+    function sayYes() {
+        document.getElementById('no-error').classList.remove('active');
+        // Send her answer to Laravel so it gets saved in storage/logs/laravel.log
+        fetch("{{ route('court.answer') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({ name: 'Lia', answer: 'YES' })
+        }).catch(() => {});
+
+        showScreen('screen-yes');
+        launchConfetti();
+    }
+
+    function launchConfetti() {
+        const symbols = ['💖', '✨', '🌹', '💕', '🎉'];
+        for (let i = 0; i < 45; i++) {
+            setTimeout(() => {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 4500);
+            }, i * 60);
+        }
+    }
+</script>
+</body>
+</html>
